@@ -5,7 +5,7 @@ const classic={mode:'classic'};
 assert.equal(resolveBack({},classic).mode,'classic');
 assert.equal(resolveBack({back:{mode:'inherit'}},classic).mode,'classic');
 assert.equal(resolveBack({back:{mode:'none'}},classic).mode,'none');
-assert(resolveBack({back:{mode:'custom',image:'private-upload'}},classic).missing);assert.equal(resolveBack({back:{mode:'custom',image:'private-upload'}},classic,{}, {studio:true}).image,'private-upload');
+assert.equal(resolveBack({back:{mode:'custom',image:'private-upload'}},classic).image,'private-upload');assert.equal(resolveBack({back:{mode:'custom',image:'private-upload'}},classic,{}, {studio:true}).image,'private-upload');
 assert.equal(resolveBack({back:{mode:'custom'}},classic).mode,'none');
 for(const landscape of [false,true])for(const flip of ['long','short']){
  const layout=getLayout(landscape?11:8.5,landscape?8.5:11);

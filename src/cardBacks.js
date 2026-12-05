@@ -1,8 +1,11 @@
-import {FREE_ACCESS,ownsPack} from './premiumCatalog.js';
+import {FREE_ACCESS,PACKS} from './premiumCatalog.js';
+export const FREE_BACK_IMAGES=Object.fromEntries(PACKS.flatMap(p=>p.backs.map(design=>[p.id+'/'+design,`/card-backs/${p.id}-${design}.svg`])));
 export function resolveBack(card, fallback={mode:'none'},assets={},access=FREE_ACCESS) {
  const own=card?.back;
  const back=own&&own.mode!=='inherit'?own:fallback;
- return back?.mode==='classic'?{mode:'classic',image:'/proxy-plane-back.svg'}:back?.mode==='pack'?{mode:'pack',image:ownsPack(access,back.pack)?assets[back.pack+'/'+back.design]||'':'',missing:!ownsPack(access,back.pack)||!assets[back.pack+'/'+back.design]}:back?.mode==='custom'&&back.image?{mode:'custom',image:access.studio?back.image:'',missing:!access.studio}:{mode:'none',image:''};
+ if(back?.mode==='classic')return {mode:'classic',image:'/proxy-plane-back.svg'};
+ if(back?.mode==='pack'){const key=back.pack+'/'+back.design,known=FREE_BACK_IMAGES[key];const image=known?(assets[key]||known):'';return {mode:'pack',image,missing:!image};}
+ return back?.mode==='custom'&&back.image?{mode:'custom',image:back.image}:{mode:'none',image:''};
 }
 export function backSlot(slot,cols,rows,flip='long',landscape=false){
  const horizontal=(flip==='long')!==landscape;

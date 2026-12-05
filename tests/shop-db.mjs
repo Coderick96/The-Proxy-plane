@@ -33,5 +33,7 @@ await assert.rejects(()=>db.query('select * from public.pp_shop_subscriptions'))
 await as('service_role');await sync(a,'sub_credits','credits_monthly',false);assert.equal((await access(a)).walletCredits,80,'Cancellation keeps already purchased credits');
 await db.query("select public.pp_revoke_credit('invoice:in_credits')");await db.query("select public.pp_revoke_credit('invoice:in_credits')");assert.equal((await access(a)).walletCredits,0);
 await sync(a,'sub_storage','storage_monthly');await db.query('select public.pp_hold_subscription($1,$2)',[a,'sub_storage']);assert.equal((await access(a)).cardLimit,1000,'Dispute hold revokes paid storage');
+for(const n of [20,50,100]){await sync(a,'sub_tier_'+n,'credits_monthly_'+n);await paid(a,'in_tier_'+n,'sub_tier_'+n,'credits_monthly_'+n,n);await paid(a,'in_tier_'+n,'sub_tier_'+n,'credits_monthly_'+n,n);await assert.rejects(()=>paid(a,'in_wrong_'+n,'sub_tier_'+n,'credits_monthly_'+n,n+1));}
+assert.equal((await access(a)).walletCredits,170,'All configured tiers grant their exact allowance once');
 await as('anon');await assert.rejects(()=>sync(a,'sub_fake','storage_monthly'));
 await db.close();console.log('PASS shop SQL: exactly-once top-offs, independent storage, no Premium/back unlock, cancellation preserves wallet/cards, quota enforcement after downgrade, refund replay and server-only writes.');

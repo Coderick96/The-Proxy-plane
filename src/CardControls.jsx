@@ -47,7 +47,7 @@ export default function CardControls({card,onChange,onUploadArt,aiControls,selec
  <Category title="8 · All layers — add, position & style"><LayerDesigner card={card} onChange={onChange} selection={selectedLayer} onSelect={onSelectLayer}/></Category>
  <Category title="9 · Import text"><TextImporter cardId={card.id} onChange={onChange}/></Category>
  <Category title="10 · AI artwork">{aiControls}</Category>
- <Category title="11 · Optional card backing"><BackSettings value={card.back} onChange={back=>change('back',back)}/><p className="layer-note">Saved with this card. Front PNG export stays front-only. Export paired backs from Print.</p></Category>
+ <Category title="11 · Optional card backing"><BackSettings key={card.id} value={card.back} onChange={back=>change('back',back)}/><p className="layer-note">Saved with this card. Front PNG export stays front-only. Export paired backs from Print.</p></Category>
  {uploadError&&<p role="alert" className="error-text">{uploadError}</p>}
  </>;
 }

@@ -43,3 +43,9 @@ The attempted broad configuration batch was rejected by automatic approval revie
 The Stripe webhook creation attempt did not complete. A fresh list returned zero live webhook endpoints, and Production still had no webhook signing secret. Do not call real fulfillment verified until the endpoint, secret, signed delivery and purchase/renewal/refund flow are checked.
 
 Billing remains disabled by the existing configuration. `BILLING_LIVE_DATA_ISOLATED` must not be asserted while legacy Preview runtimes can write the production ledger. AI-credit sales remain paused pending real-device image acceptance. Automatic tax was not enabled; tax collection policy/registrations require owner confirmation before enabling it.
+
+## Post-deployment checks
+
+The initial free-backing release (`0c58de4414e3696eaffc025b64c4898bfe29e3d3`) reached READY in both Production and Preview. The public beta served all six free backing SVGs with HTTP 200 and the recommended/experimental DPI labels. Production health reported accounts configured, device AI enabled, cloud AI disabled and billing disabled. Authenticated hosting access to the fresh Preview health reported device AI, cloud AI and billing disabled. The immediate Production runtime error/fatal scan was empty. These checks do not retire older immutable Preview runtimes.
+
+A follow-up upload safety fix cancels obsolete FileReaders when the user changes selection/card/account or unmounts the backing control. The new UI regression verifies that an older or cross-account upload completion cannot replace the current backing. Existing cloud storage ownership/quota rules are unchanged.

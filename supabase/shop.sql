@@ -3,7 +3,7 @@
 begin;
 create table if not exists public.pp_shop_subscriptions(
  source text primary key, user_id uuid not null references auth.users(id) on delete cascade,
- sku text not null check(sku in('credits_monthly','storage_monthly')),
+ sku text not null check(sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100','storage_monthly')),
  enabled boolean not null default false, paid_until timestamptz,
  card_limit integer not null default 0 check(card_limit between 0 and 1000000),
  storage_bytes bigint not null default 0 check(storage_bytes between 0 and 1099511627776)
@@ -11,10 +11,15 @@ create table if not exists public.pp_shop_subscriptions(
 create table if not exists public.pp_shop_invoices(
  invoice text primary key, user_id uuid not null references auth.users(id) on delete cascade,
  source text not null references public.pp_shop_subscriptions(source),
- sku text not null check(sku in('credits_monthly','storage_monthly')),
+ sku text not null check(sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100','storage_monthly')),
  starts timestamptz not null, ends timestamptz not null,
  unique(source,starts),check(ends>starts)
 );
+alter table public.pp_shop_subscriptions drop constraint if exists pp_shop_subscriptions_sku_check;
+alter table public.pp_shop_subscriptions add constraint pp_shop_subscriptions_sku_check check(sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100','storage_monthly'));
+alter table public.pp_shop_invoices drop constraint if exists pp_shop_invoices_sku_check;
+alter table public.pp_shop_invoices add constraint pp_shop_invoices_sku_check check(sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100','storage_monthly'));
+
 create index if not exists pp_shop_subscriptions_owner on public.pp_shop_subscriptions(user_id);
 alter table public.pp_shop_subscriptions enable row level security;
 alter table public.pp_shop_invoices enable row level security;
@@ -28,7 +33,7 @@ begin
  perform 1 from auth.users where id=owner for update;if not found then raise exception 'Account not found';end if;
  if exists(select 1 from public.pp_shop_subscriptions where source=source_id and user_id<>owner)then raise exception 'Subscription owner mismatch';end if;
  if sku is null then update public.pp_shop_subscriptions set enabled=false where source=source_id and user_id=owner;return;end if;
- if sku not in('credits_monthly','storage_monthly')then raise exception 'Unknown monthly shop option';end if;
+ if sku not in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100','storage_monthly')then raise exception 'Unknown monthly shop option';end if;
  if exists(select 1 from public.pp_shop_subscriptions s where s.source=source_id and s.sku<>pp_shop_sync_subscription.sku)then raise exception 'Subscription option mismatch';end if;
  insert into public.pp_shop_subscriptions(source,user_id,sku,enabled)values(source_id,owner,sku,enabled)
  on conflict(source)do update set enabled=excluded.enabled;
@@ -39,7 +44,8 @@ returns void language plpgsql security definer set search_path='' as $$
 declare previous public.pp_shop_invoices;
 begin
  if owner is null or invoice_id !~ '^in_[A-Za-z0-9_]+' or source_id !~ '^sub_[A-Za-z0-9_]+' or starts is null or ends is null or ends<starts+interval '27 days' or ends>starts+interval '35 days' then raise exception 'Invalid monthly invoice';end if;
- if sku='credits_monthly' then
+ if sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100') then
+  if sku<>'credits_monthly' and credit_amount<>split_part(sku,'_',3)::integer then raise exception 'Credit tier allowance mismatch';end if;
   if credit_amount is null or credit_amount not between 1 and 1000 or card_limit<>0 or storage_bytes<>0 then raise exception 'Invalid top-off allowance';end if;
  elsif sku='storage_monthly' then
   if credit_amount<>0 or card_limit is null or card_limit not between 1000 and 1000000 or storage_bytes is null or storage_bytes not between 104857600 and 1099511627776 then raise exception 'Invalid storage allowance';end if;
@@ -54,7 +60,7 @@ begin
  end if;
  insert into public.pp_shop_invoices(invoice,user_id,source,sku,starts,ends)values(invoice_id,owner,source_id,sku,starts,ends)on conflict do nothing;
  if not found then return;end if;
- if sku='credits_monthly' then perform public.pp_credit_grant(owner,'invoice:'||invoice_id,credit_amount);end if;
+ if sku in('credits_monthly','credits_monthly_20','credits_monthly_50','credits_monthly_100') then perform public.pp_credit_grant(owner,'invoice:'||invoice_id,credit_amount);end if;
  update public.pp_shop_subscriptions s set paid_until=ends,card_limit=pp_shop_paid_invoice.card_limit,storage_bytes=pp_shop_paid_invoice.storage_bytes
  where s.source=source_id and(s.paid_until is null or s.paid_until<ends);
 end;$$;

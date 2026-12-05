@@ -1,17 +1,17 @@
 import {createClient} from '@supabase/supabase-js';
 import Stripe from 'stripe';
 import {serverAccountKey} from './accountConfig.js';
-import {shopPlans,validShopPrice} from './shopPlans.js';
+import {shopPlans,validShopPrice,creditPackAmount} from './shopPlans.js';
 import {PACKS,FREE_ACCESS} from '../src/premiumCatalog.js';
 import {billingMode,billingAllowed,isTestStripeKey,stripeObjectMatchesMode,stripeEventMatchesMode} from './billingMode.js';
 export {billingMode,billingAllowed,isTestStripeKey,testBillingAllowed} from './billingMode.js';
 export function catalog(env){return [
  ...shopPlans(env),
- {id:'studio_unlock',name:'Studio unlock',kind:'payment',price:env.STRIPE_PRICE_STUDIO_UNLOCK,shopReady:env.SHOP_MONTHLY_ENABLED==='true',description:'Pay once to unlock Studio tools, custom back uploads, templates, batch styling, version history and profile customization. Backing packs, AI credits and extra storage are sold separately.'},
+ {id:'studio_unlock',name:'Studio unlock',kind:'payment',price:env.STRIPE_PRICE_STUDIO_UNLOCK,shopReady:env.SHOP_MONTHLY_ENABLED==='true',description:'Pay once to unlock Studio tools, templates, batch styling, version history and profile customization. Card backs are free. AI credits and extra storage are sold separately.'},
  {id:'premium_monthly',name:'Premium membership',kind:'subscription',price:env.STRIPE_PRICE_PREMIUM_MONTHLY,description:'Custom backs, three AI image choices, re-sketch, member decks, Studio tools and expanded storage. 200 AI credits per paid month. Free accounts receive 10 starter credits once.'},
  {id:'studio_pass',name:'Studio Pass',kind:'payment',price:env.STRIPE_PRICE_STUDIO_PASS,description:'One-time Studio tools + the three launch packs. Free cloud limits; AI credits sold separately.'},
  ...PACKS.map(p=>({id:'pack_'+p.id,name:p.name,kind:'payment',price:env['STRIPE_PRICE_PACK_'+p.id.toUpperCase()],description:'Own this card-backing pack without a subscription.'})),
- ...[10,30,80].map(n=>({id:'credits_'+n,name:n+' AI credits',kind:'payment',price:env['STRIPE_PRICE_CREDITS_'+n],description:'One-time AI credit pack. Available without Premium; purchased credits carry forward.'}))
+ ...[10,30,80].map(n=>({id:'credits_'+n,expectedAmount:creditPackAmount(env,n),name:n+' AI credits',kind:'payment',price:env['STRIPE_PRICE_CREDITS_'+n],description:'One-time AI credit pack. Available without Premium; purchased credits carry forward.'}))
  ];}
 export function createServices(env=process.env,overrides={}){
  const accountKey=serverAccountKey(env),configured=Boolean(env.SUPABASE_URL&&accountKey);

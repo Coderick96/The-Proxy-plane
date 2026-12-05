@@ -1,8 +1,8 @@
 # Shop: backs, credits and monthly options
 
-New sales use the Shop. Premium membership and Studio Pass are retired offers;
+New sales use the Shop. Backing uploads and built-in backing designs are now free. Premium membership, backing-pack sales and Studio Pass are retired offers;
 existing receipts, grants, refunds and cancellation portal remain supported.
-Studio is a one-time paid add-on, separate from backing packs and storage. Only purchased/legacy-owned backing packs unlock paid designs.
+Studio is a one-time paid add-on, separate from backing packs and storage. Free backing designs are served from public/card-backs; legacy ownership records are retained.
 
 Run `supabase/shop.sql` after the existing evolution and credits setup, before
 turning on monthly shop offers. The SQL adds independent paid-invoice accounting,
@@ -63,3 +63,7 @@ key alone does not configure prices or webhook delivery. Preview currently share
 the production account database; verified live/test isolation is still required
 before live charging. Real authenticated checkout and credit delivery remain
 unverified. Local mocks and SQL tests are narrower evidence.
+
+## Current release candidate
+
+See [verified catalog and release gates](docs/qa/release-readiness/RESULTS.md). Monthly tiers additionally accept STRIPE_PRICE_CREDITS_MONTHLY_20 / _50 / _100 and SHOP_CREDITS_MONTHLY_20_CENTS / _50_CENTS / _100_CENTS. The allowance matches the tier ID. Optional SHOP_CREDITS_10_CENTS / _30_CENTS / _80_CENTS override legacy one-time price expectations and must be positive integer cents. All prices remain server-selected and validated. Current AI-credit sales remain paused.

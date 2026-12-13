@@ -1,5 +1,7 @@
 # The Proxy Plane 2.6.5 — private-beta test candidate
 
+**Commander Deck Builder:** open Deck Builder in the navigation for commander-specific strategies, explained card suggestions, deck checks, mana analysis, imports and print transfer. Scryfall data and this builder stay free. See [builder details and validation](docs/qa/commander-builder.md).
+
 Current setup: [BETA_SETUP.md](BETA_SETUP.md). Copy the tracked, nonsecret [environment template](config/beta.env.example) to an untracked `.env` and provide credentials securely. The user explicitly approved the focused existing-backend upgrade and protected beta connection; preexisting table fingerprints were preserved. Use disposable local/CI services for mutation-based fixtures, preserve real user data, and do not replay baseline setup. No new paid resource or production deployment is required.
 
 Current credit policy: 10 introductory credits once, 200 per verified paid Premium month, and one credit for three artwork choices in either device or cloud mode. Existing purchased wallets and historical grants are preserved. Owner development refills are optional, server-authorized and disabled in production.

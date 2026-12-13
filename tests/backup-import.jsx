@@ -15,7 +15,7 @@ async function run(){
  global.fetch=async()=>({ok:true,json:async()=>({})});
  const root=createRoot(document.getElementById('root'));await act(async()=>root.render(<App backend={backend}/>));
  const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
- const print=async()=>{await act(async()=>document.querySelector('.main-nav button:nth-child(7)').click());return document.querySelector('.projects-panel input[type=file]')};
+ const print=async()=>{await act(async()=>[...document.querySelectorAll('.main-nav button')].find(b=>b.querySelector('span:last-of-type')?.textContent==='Print').click());return document.querySelector('.projects-panel input[type=file]')};
  const start=(input,text)=>{Object.defineProperty(input,'files',{value:[{text}],configurable:true});input.dispatchEvent(new window.Event('change',{bubbles:true}));};
  // Reproduction 1: delayed read under A must never write B (or revive after B -> A).
  let resolve;let input=await print();await act(async()=>start(input,()=>new Promise(r=>resolve=r)));

@@ -1,0 +1,129 @@
+[
+  {
+    "commander": "Atraxa, Praetors' Voice",
+    "strategy": "poison",
+    "candidates": 308,
+    "top": [
+      {
+        "name": "Staff of Compleation",
+        "reasons": [
+          "Supports poison & proliferate",
+          "Adds ramp (0/10 target)",
+          "Adds card advantage (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Cankerbloom",
+        "reasons": [
+          "Supports poison & proliferate",
+          "Adds targeted interaction (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Plague Myr",
+        "reasons": [
+          "Supports poison & proliferate",
+          "Adds ramp (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Contentious Plan",
+        "reasons": [
+          "Supports poison & proliferate",
+          "Adds card advantage (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Infectious Inquiry",
+        "reasons": [
+          "Supports poison & proliferate",
+          "Adds card advantage (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      }
+    ],
+    "draft": {
+      "cards": 100,
+      "roles": {
+        "lands": 37,
+        "ramp": 10,
+        "draw": 11,
+        "removal": 10,
+        "wipes": 3,
+        "protection": 4,
+        "recursion": 3,
+        "gravehate": 3
+      },
+      "lands": 37
+    },
+    "checkedAt": "2026-12-13T06:23:31.595Z"
+  },
+  {
+    "commander": "Krenko, Mob Boss",
+    "strategy": "tribal-goblin",
+    "candidates": 280,
+    "top": [
+      {
+        "name": "Breeches, Eager Pillager",
+        "reasons": [
+          "Supports goblin kindred",
+          "Adds ramp (0/10 target)",
+          "Adds card advantage (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Magic Pot",
+        "reasons": [
+          "Supports goblin kindred",
+          "Adds ramp (0/10 target)",
+          "Adds graveyard answers (0/2 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Village Pillagers",
+        "reasons": [
+          "Supports goblin kindred",
+          "Adds ramp (0/10 target)",
+          "Adds board wipes (0/3 target)"
+        ]
+      },
+      {
+        "name": "Skirk Prospector",
+        "reasons": [
+          "Supports goblin kindred",
+          "Adds ramp (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      },
+      {
+        "name": "Crime Novelist",
+        "reasons": [
+          "Supports goblin kindred",
+          "Adds ramp (0/10 target)",
+          "Fits the early mana curve"
+        ]
+      }
+    ],
+    "draft": {
+      "cards": 100,
+      "roles": {
+        "lands": 37,
+        "ramp": 11,
+        "draw": 10,
+        "removal": 10,
+        "wipes": 3,
+        "protection": 4,
+        "recursion": 4,
+        "gravehate": 4
+      },
+      "lands": 37
+    },
+    "checkedAt": "2026-12-13T06:23:34.898Z"
+  }
+]

@@ -1,8 +1,8 @@
 import {uuid} from './uuid.js';
 export const PRINT_HISTORY_LIMIT=3;
-export function rememberPrint(history,cards,settings,{id=uuid(),createdAt=new Date().toISOString()}={}){
+export function rememberPrint(history,cards,settings,{id=uuid(),createdAt=new Date().toISOString(),files}={}){
  if(!cards.length)return history;
- const entry=structuredClone({id,createdAt,cards,settings});
+ const entry=structuredClone({id,createdAt,cards,settings,...(files?{files}: {})});
  return [entry,...history].slice(0,PRINT_HISTORY_LIMIT);
 }
 export function printingImage(card,face=0){return card.card_faces?.[face]?.image_uris?.large||card.card_faces?.[face]?.image_uris?.normal||card.image_uris?.large||card.image_uris?.normal||'';}

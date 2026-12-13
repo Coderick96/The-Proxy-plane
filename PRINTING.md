@@ -1,6 +1,6 @@
 # Printing in The Proxy Plane 2.5
 
-Use the app's Print page and Direct Print or Export PDF. Both prepare the same
+Use the app's Print page and Direct print or Download print packet. Both prepare the same
 color card images at your selected 300 / 600 / 1200 DPI and use the selected paper's physical dimensions.
 Card trim remains 2.5 × 3.5 inches. Bleed adds space outside trim and reduces
 sheet capacity. Back offsets are applied only to back pages. Cut guides and
@@ -18,7 +18,7 @@ registration marks are drawn separately, rather than captured from the preview.
    fronts/backs, select the same duplex edge in the app and printer settings.
    Test alignment and back direction with ordinary paper first.
 
-If Direct Print is blocked by a browser, export PDF and print it at Actual size.
+If Direct print does not open a dialog, use the Print sheets button in the printable view. You can also download the PDF from that view or My Vault → Previous prints and print it at Actual size.
 Direct Print uses an isolated document containing the card images, so app menus,
 background preferences and old editor layout CSS cannot enter that job. The
 print document stays available while the dialog is open; it is not removed on
@@ -68,7 +68,7 @@ preparation.
 Leave Export page range blank for all pages, or use 1, 3-5. Numbers are one-based,
 duplicates are removed and order remains ascending. Invalid/out-of-range entries
 block normal export. A range can split a duplex pair, so include both front and
-back page numbers. Test first sheet PDF ignores the range and includes that
+back page numbers. Test first sheet ignores the range and includes that
 sheet's paired back when enabled. It keeps empty back slots to preserve placement.
 
 Calibration preview / Calibration PDF / Print calibration use the current paper,
@@ -100,11 +100,28 @@ always lets you set your own value, in 0.1 mm steps up to 12.7 mm. Studio profil
 retain both the gap and cutting-tool choice. Cutter suggestions do not control
 hardware or guarantee that a particular die fits.
 
-## SVG sheets
+## Download packet and previous prints
 
-Use **Print → Export SVG** to export the selected pages with the same paper dimensions, card size, bleed, backing alignment, and crop/registration marks as the preview. One page downloads as a standalone `.svg`; multiple pages download as a ZIP containing one named SVG per front/back page. Extract the ZIP before opening the sheets in an SVG editor or print tool.
+Use **Print → Download print packet**. The ZIP automatically includes the PDF,
+one self-contained SVG per selected front/back sheet, and print instructions.
+Extract it before opening the files. There is no separate SVG export step.
+Both formats use the same captured artwork and physical layout. Embedded PNG
+artwork stays raster; cutting guides stay vector. Artwork is not traced into
+editable vector shapes. Mobile quality and memory guards still apply.
 
-Card images are embedded as lossless PNGs at the selected export DPI, so the SVG needs no external images or fonts. Cut guides remain vector paths. Exporting SVG does not trace artwork into editable vector shapes. Print at Actual size / 100% with matching paper. The existing mobile DPI and export-size guards also apply; for large jobs, select a smaller page range. Successful SVG exports also appear in the vault's temporary recent-print history.
+**Direct print** opens an in-app printable view, waits for embedded images to
+load, and requests the browser print dialog. The Print sheets button retries
+with a direct tap. On iPhone, Share → Print is another option. App controls are
+hidden in the printed document. Constrained devices allow up to four pages per
+direct-print job; use smaller page ranges or the saved PDF for larger jobs.
+
+**My Vault → Previous prints** retains the last three successful jobs on this
+device, within the current workspace. Open a saved print, download its original
+packet/PDF, or restore its cards and settings to edit and re-export. Opening or
+downloading an archived job does not consume a history slot. A fourth new job
+replaces the oldest. Older layout-only entries can be restored and re-exported
+to save actual files. Storage failures do not block downloading, and show an
+explicit warning. Saved vault cards are never removed by print-history expiry.
 
 ## Recommended production setting
 

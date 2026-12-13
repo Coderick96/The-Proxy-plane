@@ -13,16 +13,17 @@ export async function capturePrintPDF(root,pages,settings,capture){
   const job=await capturePrintJob(root,pages,{...settings,memoryLimits:limits,
    onPageStart:geometry=>{
     validatePrintJob({width:settings.width,height:settings.height,pages:[geometry]});
-    if(pageCount++)pdf.addPage();
+    if(pageCount++)pdf.addPage();settings.rasterSink?.onPageStart(geometry);
    },
    imageSink:cell=>{
     // Count encoded input rather than allocating an output Blob just to measure it.
     rasterBytes+=Math.ceil((cell.image.length-cell.image.indexOf(',')-1)*3/4);
     if(rasterBytes>limits.maxRasterBytes)throw new Error('This PDF is too large for safe export on this device. Export fewer pages using the page range, or choose 300 DPI. Your cards are unchanged.');
     settings.signal?.throwIfAborted();
+    settings.rasterSink?.imageSink(cell);
     pdf.addImage(cell.image,'PNG',cell.x,cell.y,cell.width,cell.height,undefined,'FAST');
    },
-   onPageEnd:geometry=>addJobToPDF(pdf,{width:settings.width,height:settings.height,pages:[{...geometry,cells:[]}]})
+   onPageEnd:geometry=>{addJobToPDF(pdf,{width:settings.width,height:settings.height,pages:[{...geometry,cells:[]}]});settings.rasterSink?.onPageEnd(geometry);}
   },capture);
   settings.signal?.throwIfAborted();return {pdf,qualityWarnings:job.qualityWarnings};
  }catch(error){

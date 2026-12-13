@@ -24,18 +24,17 @@ export function svgDownload(pages){
  const files=Object.fromEntries(pages.map(p=>[p.name,strToU8(p.svg)]));
  return {blob:new Blob([zipSync(files,{level:1})],{type:'application/zip'}),name:'the-proxy-plane-svg-sheets.zip'};
 }
-export async function capturePrintSVG(root,pages,settings,capture){
- const limits=settings.memoryLimits||printMemoryLimits();checkPrintRasterBudget(settings,limits);
- const indices=settings.pageIndices||pages.map((_,i)=>i),result=[];let parts=[],used=0,pageNumber=0;
- // SVG retains base64 PNGs. Leave room for the UTF-8/ZIP download buffers on mobile.
+export function createSVGAccumulator(pages,settings){
+ const limits=settings.memoryLimits||printMemoryLimits(),indices=settings.pageIndices||pages.map((_,i)=>i),result=[];let parts=[],used=0,pageNumber=0;
  const maxBytes=Math.floor(limits.maxRasterBytes*2/3);
- function append(part){used+=part.length;if(used>maxBytes)throw new Error('These SVG sheets are too large for safe export on this device. Export fewer pages using the page range, or choose 300 DPI. Your cards are unchanged.');parts.push(part);}
- try{
-  const job=await capturePrintJob(root,pages,{...settings,memoryLimits:limits,
-   onPageStart:geometry=>{validatePrintJob({width:settings.width,height:settings.height,pages:[geometry]});parts=[];append(sheetStart(settings.width,settings.height,pages[indices[pageNumber]]));},
-   imageSink:cell=>append(imageSVG(cell)),
-   onPageEnd:geometry=>{append(sheetEnd(geometry));result.push({name:`the-proxy-plane-page-${indices[pageNumber]+1}-${pages[indices[pageNumber]].side||'front'}.svg`,svg:parts.join('')});pageNumber++;parts=[];}
-  },capture);
-  settings.signal?.throwIfAborted();return {pages:result,qualityWarnings:job.qualityWarnings};
- }catch(error){parts.length=0;result.length=0;throw error;}
+ function append(part){used+=part.length;if(used>maxBytes)throw new Error('This print packet is too large on this device. Export fewer pages using the page range, or choose 300 DPI. Your cards are unchanged.');parts.push(part);}
+ return {pages:result,clear(){parts.length=0;result.length=0;},
+  onPageStart(geometry){validatePrintJob({width:settings.width,height:settings.height,pages:[geometry]});parts=[];append(sheetStart(settings.width,settings.height,pages[indices[pageNumber]]));},
+  imageSink(cell){append(imageSVG(cell));},
+  onPageEnd(geometry){append(sheetEnd(geometry));result.push({name:`the-proxy-plane-page-${indices[pageNumber]+1}-${pages[indices[pageNumber]].side||'front'}.svg`,svg:parts.join('')});pageNumber++;parts=[];}
+ };
+}
+export async function capturePrintSVG(root,pages,settings,capture){
+ const limits=settings.memoryLimits||printMemoryLimits();checkPrintRasterBudget(settings,limits);const collector=createSVGAccumulator(pages,{...settings,memoryLimits:limits});
+ try{const job=await capturePrintJob(root,pages,{...settings,memoryLimits:limits,onPageStart:collector.onPageStart,imageSink:collector.imageSink,onPageEnd:collector.onPageEnd},capture);settings.signal?.throwIfAborted();return {pages:collector.pages,qualityWarnings:job.qualityWarnings};}catch(error){collector.clear();throw error;}
 }

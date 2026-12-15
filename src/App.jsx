@@ -41,6 +41,7 @@ import DeckImporter from './DeckImporter.jsx';
 import ArtworkStudio from './ArtworkStudio.jsx';
 import PremiumDeckStore from './PremiumDeckStore.jsx';
 import './premium.css';
+import './portalTheme.css';
 
 const CARD_W = 750, CARD_H = 1050;
 const PRINTERS = [

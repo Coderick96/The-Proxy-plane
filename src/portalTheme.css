@@ -1,0 +1,106 @@
+/* A static, CSS-only portal: no image downloads, motion, or canvas workload. */
+@media screen {
+  :root {
+    --bg: #080b22;
+    --panel: #11172e;
+    --panel2: #1b2041;
+    --line: #514778;
+    --muted: #babbd6;
+    background: #080b22;
+  }
+
+  body {
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse at 88% 14%, #7140b97a, transparent 48%),
+      radial-gradient(ellipse at 7% 36%, #087e8a70, transparent 43%),
+      radial-gradient(ellipse at 82% 78%, #a32b9066, transparent 48%),
+      linear-gradient(145deg, #09152b 0%, #181137 46%, #111c3b 74%, #100b2a 100%);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    width: min(1050px, 110vw);
+    height: min(1120px, 125vh);
+    right: -16vw;
+    top: -18vh;
+    border-radius: 50%;
+    transform: rotate(-26deg);
+    background: conic-gradient(
+      from 30deg,
+      #79fff2 0deg, #16bcdd 35deg, #7655ff 78deg,
+      #fa6ce8 118deg, #9b40ee 150deg, #4731ae 183deg,
+      #26d7e4 228deg, #b9fff4 259deg, #5879ff 295deg,
+      #e25af3 330deg, #79fff2 360deg
+    );
+    -webkit-mask-image: radial-gradient(ellipse, transparent 43%, #0002 46%, #0008 49%, #000 50.5%, #000b 52%, #0003 56%, transparent 65%);
+    mask-image: radial-gradient(ellipse, transparent 43%, #0002 46%, #0008 49%, #000 50.5%, #000b 52%, #0003 56%, transparent 65%);
+    opacity: .9;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 76% 30%, #b4fff524, transparent 23%),
+      radial-gradient(ellipse at 82% 32%, transparent 34%, #ad88ff20 34.2%, transparent 34.7%),
+      radial-gradient(circle at 10% 12%, #b6faffba 0 1px, transparent 2px),
+      radial-gradient(circle at 20% 48%, #d5b5ffb0 0 1px, transparent 2px),
+      radial-gradient(circle at 4% 75%, #b4fff2a6 0 1px, transparent 2px),
+      radial-gradient(circle at 47% 8%, #e6c5ff99 0 1px, transparent 2px),
+      radial-gradient(circle at 66% 66%, #b4fff29c 0 1px, transparent 2px),
+      radial-gradient(circle at 93% 60%, #e4a8ffc9 0 1px, transparent 2px),
+      radial-gradient(circle at 91% 88%, #bcf8ff99 0 1px, transparent 2px),
+      radial-gradient(circle at 38% 89%, #b8b5ffb3 0 1px, transparent 2px);
+  }
+
+  .topbar { border-bottom-color: #83ddea55; }
+  .page-heading h1 { text-shadow: 0 2px 22px #030818b3; }
+  .brand-mark { box-shadow: 0 0 22px #44e7db38; }
+  .main-nav { background: #10142df5; border-color: #8e77c5; }
+
+  .page-wrap.plane-home {
+    --plane-mint: #a0ffeb;
+    --plane-muted: #c3cbdf;
+    --plane-line: #a6c9ee3b;
+    background: linear-gradient(150deg, #09162b66, #25123c26 48%, #0b142c66);
+  }
+  .plane-hero { text-shadow: 0 2px 18px #030817c9; }
+  .plane-hero-art::before { background: radial-gradient(ellipse at 50% 45%, #5a58e155, #16c6cb22 40%, transparent 68%); }
+  .plane-portal {
+    border-color: #81fff3b0;
+    background: repeating-conic-gradient(from 8deg, transparent 0deg 24deg, #b8fff6b8 24.1deg 24.5deg, transparent 24.6deg 30deg),
+      conic-gradient(#70fff0, #8160ff, #ff77e3, #6a63fb, #70fff0);
+    box-shadow: 0 0 65px #51f4da69, inset 0 0 60px #9b56ff85;
+    -webkit-mask-image: radial-gradient(circle, transparent 54%, #0008 55%, #000 57%, #0003 68%, transparent 71%);
+    mask-image: radial-gradient(circle, transparent 54%, #0008 55%, #000 57%, #0003 68%, transparent 71%);
+  }
+  .plane-account-strip {
+    background: linear-gradient(110deg, #123b49e6, #292146e6);
+    border-color: #7fe4d657;
+  }
+  .plane-destination {
+    background: linear-gradient(135deg, #142d45ed, #26203feb);
+    border-color: #a298ec5c;
+  }
+  .plane-destination:hover { border-color: #8effe4; background: linear-gradient(135deg, #174956, #382d59); }
+  .plane-plans { background: linear-gradient(125deg, #153d46e6, #302045ed); border-color: #b38df566; }
+  .plane-empty, .plane-recent article { background-color: #101a31e8; }
+  .beta-gate, .beta-desk { background: linear-gradient(145deg, #101c35f5, #241b40f5); border-color: #78ddd18c; box-shadow: 0 18px 80px #03061988, 0 0 45px #5b4cdd28; }
+  .beta-banner { background: #142d45ed; border-bottom-color: #80e5d566; }
+
+  @media (max-width: 700px) {
+    body::before { width: 145vw; height: 90vh; right: -48vw; top: -6vh; opacity: .8; }
+    .page-wrap.plane-home { background: linear-gradient(165deg, #0a172d66, #25123c22 48%, #0b162c66); }
+  }
+}
+
+@media print {
+  body::before, body::after { display: none !important; content: none !important; }
+}

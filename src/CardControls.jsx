@@ -8,7 +8,7 @@ import ColorPicker from './ColorPicker.jsx';
 import {FRAME_PRESETS,COLORS,LAYERS,layerSettings} from './cardModel.js';
 
 function Category({title,children,open=false}){return <details className="editor-category" open={open||undefined}><summary>{title}</summary><div className="editor-category-body">{children}</div></details>}
-export default function CardControls({card,onChange,onUploadArt,aiControls,selectedLayer,onSelectLayer}){
+export default function CardControls({card,onChange,onUploadArt,selectedLayer,onSelectLayer}){
  const [layer,setLayer]=useState('name');const [uploadError,setUploadError]=useState('');
  const change=(key,value)=>{
  if(key==='frame'){
@@ -46,7 +46,7 @@ export default function CardControls({card,onChange,onUploadArt,aiControls,selec
  <Category title="7 · Artist & collector details">{field('artist','Artist credit')}<div className="control-grid">{field('setCode','Set code')}{field('collector','Collector number')}{field('language','Language code')}</div><p className="layer-note">The Proxy Plane identification is always visible at the bottom right.</p></Category>
  <Category title="8 · All layers — add, position & style"><LayerDesigner card={card} onChange={onChange} selection={selectedLayer} onSelect={onSelectLayer}/></Category>
  <Category title="9 · Import text"><TextImporter cardId={card.id} onChange={onChange}/></Category>
- <Category title="10 · AI artwork">{aiControls}</Category>
+
  <Category title="11 · Card backing"><BackSettings key={card.id} value={card.back} onChange={back=>change('back',back)}/><p className="layer-note">Saved with this card. Front PNG export stays front-only. Export paired backs from Print.</p></Category>
  {uploadError&&<p role="alert" className="error-text">{uploadError}</p>}
  </>;

@@ -1,0 +1,2 @@
+import React from 'react';
+export default function DonationNote(){return <section className="donation-note" aria-label="Support The Proxy Plane"><h2>Free to create. Free to play.</h2><p>The Proxy Plane is free for everyone. If it helps bring your decks to life, please consider supporting its development with an optional donation. Your support helps keep the plane open for everyone.</p></section>;}

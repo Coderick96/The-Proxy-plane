@@ -104,3 +104,5 @@
 @media print {
   body::before, body::after { display: none !important; content: none !important; }
 }
+
+.donation-note{max-width:900px;margin:2rem auto;padding:1.5rem;text-align:center;border:1px solid #67e8f955;border-radius:16px;background:#142341cc}.donation-note h2{margin:0 0 .6rem;color:#a5f3fc}.donation-note p{margin:0;line-height:1.7;color:#e1ddf5}

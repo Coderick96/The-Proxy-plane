@@ -14,7 +14,7 @@ export async function rasterPrintCard(node,options,captureDOM=toPng) {
     const image=canvas.toDataURL('image/png');canvas.width=canvas.height=1;return image;
   }
   const trim=node.querySelector('.sheet-card');
-  const fullImage=trim?.querySelector(':scope > img, :scope > .card-back > img');
+  const fullImage=trim?.querySelector(':scope > .print-orientation > img, :scope > .print-orientation > .card-back > img, :scope > img, :scope > .card-back > img');
   if(!fullImage){
     let png,blank;
     if(captureDOM===toPng){
@@ -54,16 +54,20 @@ export async function rasterPrintCard(node,options,captureDOM=toPng) {
   if(!context)throw new Error('The browser could not prepare card pixels.');
   context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);
   const outer=node.getBoundingClientRect(),box=trim.getBoundingClientRect();
+  const rotated=node.dataset.printRotation==='90';
+  if(rotated){context.translate(canvas.width,0);context.rotate(Math.PI/2);}
+  const targetWidth=rotated?canvas.height:canvas.width,targetHeight=rotated?canvas.width:canvas.height;
   const x=(box.left-outer.left)/outer.width*canvas.width,y=(box.top-outer.top)/outer.height*canvas.height;
-  const w=box.width/outer.width*canvas.width,h=box.height/outer.height*canvas.height;
+  const boxW=box.width/outer.width*canvas.width,boxH=box.height/outer.height*canvas.height;
+  const w=rotated?boxH:boxW,h=rotated?boxW:boxH,dx=rotated?y:x,dy=rotated?x:y;
   // Bleed is an enlarged copy behind the trim, matching the preview.
-  if(node.querySelector('.bleed-art'))context.drawImage(image,0,0,canvas.width,canvas.height);
-  context.save();context.beginPath();context.rect(x,y,w,h);context.clip();
+  if(node.querySelector('.bleed-art'))context.drawImage(image,0,0,targetWidth,targetHeight);
+  context.save();context.beginPath();context.rect(dx,dy,w,h);context.clip();
   if(fullImage.parentElement.classList.contains('card-back')){
     const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
     const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale;
-    context.drawImage(image,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
-  }else context.drawImage(image,x,y,w,h);
+    context.drawImage(image,dx+(w-iw)/2,dy+(h-ih)/2,iw,ih);
+  }else context.drawImage(image,dx,dy,w,h);
   context.restore();
   const result=canvas.toDataURL('image/png');
   return result;

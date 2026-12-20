@@ -28,6 +28,11 @@ import {isShopProduct,monthlyCreditSku} from '../src/shopCatalog.js';
 export function createApp({env=process.env,services=createServices(env),fetcher=fetch}={}){
  const app=express(),origin=appOrigin(env),recovery=createAIRecovery(services),pending=new Set();
  app.use(cors({origin}));
+ app.use((req,res,next)=>{
+  const p=req.path;
+  if(p==='/api/generate-art'||p.startsWith('/api/ai/')||p.startsWith('/api/internal/ai/')||p.startsWith('/api/device-ai/')||p.startsWith('/api/dev/credits')||p.startsWith('/api/billing/')||p==='/api/premium/catalog'||p.startsWith('/api/deck-products'))return res.status(410).json({error:'AI and paid services are currently unavailable. The Proxy Plane creative tools are free.'});
+  next();
+ });
  const route=fn=>async(req,res,next)=>{try{await fn(req,res,next)}catch(e){if(res.headersSent){res.destroy();return;}res.status(e.status||(/Could not find.*pp_|function.*pp_.*does not exist/i.test(e.message||'')?503:500)).json({...(e.operationId?{operationId:e.operationId}:{}),error:/Could not find.*pp_|function.*pp_.*does not exist/i.test(e.message||'')?'Premium database setup is incomplete. See PREMIUM_SETUP.md.':e.message||'Server request failed.'})}};
  app.post('/api/billing/webhook',express.raw({type:'application/json',limit:'1mb'}),route(async(req,res)=>{
   if(billingMode(env)==='disabled')return res.status(403).json({error:'Billing is disabled for this environment.'});
@@ -37,7 +42,7 @@ export function createApp({env=process.env,services=createServices(env),fetcher=
   await services.webhook(event);res.json({received:true});
  }));
  app.use(express.json({limit:'12mb'}));
- app.get('/api/health',(_req,res)=>res.json({ok:true,aiConfigured:Boolean(env.OPENAI_API_KEY),accountsConfigured:services.configured,deviceAIEnabled:env.BETA_MODE!=='true'||env.BETA_AI_ENABLED==='true',cloudAIEnabled:env.BETA_CLOUD_AI_ENABLED==='true'&&Boolean(env.OPENAI_API_KEY),billingConfigured:Boolean(billingAllowed(env)&&services.stripe&&env.STRIPE_WEBHOOK_SECRET)}));
+ app.get('/api/health',(_req,res)=>res.json({ok:true,aiConfigured:false,accountsConfigured:services.configured,deviceAIEnabled:false,cloudAIEnabled:false,billingConfigured:false}));
  mountAIReconcile(app,{env,services,recovery});
  mountBillingReadiness(app,{env,services});
  mountAIVerification(app,{env,services,recovery,fetcher});
@@ -88,7 +93,6 @@ export function createApp({env=process.env,services=createServices(env),fetcher=
  mountDeckStore(app,{services,env,route});
  if(env.SERVE_WEB==='true'){const webRoot=fileURLToPath(new URL('../dist/',import.meta.url));app.use(express.static(webRoot,{index:false}));app.get('*',(req,res)=>{if(req.path.startsWith('/api/'))return res.status(404).json({error:'API route not found.'});res.set('Cache-Control','no-cache').sendFile(path.join(webRoot,'index.html'));});}
  app.use((error,_req,res,_next)=>res.status(400).json({error:error.type==='entity.too.large'?'Request too large.':'Invalid request.'}));
- if(services.configured&&env.SERVERLESS_MODE!=='true'){const timer=setInterval(()=>recovery.reconcile().catch(()=>{}),60000);timer.unref();app.locals.stopAIRecovery=()=>clearInterval(timer);recovery.reconcile().catch(()=>{});}
  return app;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const port=Number(process.env.PORT||8787);createApp().listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`The Proxy Plane server: http://127.0.0.1:${port}`));}

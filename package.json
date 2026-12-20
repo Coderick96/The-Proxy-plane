@@ -1,6 +1,6 @@
 {
   "name": "the-proxy-plane",
-  "version": "2.6.5",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,19 +14,19 @@
     "test:premium": "node tests/premium-db.mjs && node tests/premium-server.mjs && node tests/premium-logic.mjs",
     "test:decks": "node tests/deck-import.mjs",
     "test:evolution": "node tests/evolution-db.mjs && node tests/deck-store-server.mjs",
-    "test:print": "node tests/print-output.mjs",
+    "test:print": "node tests/print-output.mjs && node tests/print-grid.mjs",
     "test:ai-safety": "node tests/ai-safety.mjs",
     "test:credits": "node tests/credits-db.mjs && node tests/monthly-billing.mjs",
     "serve": "node server/index.js",
     "beta:setup": "node scripts/beta-setup.mjs",
     "test:beta": "node tests/beta-db.mjs && node tests/beta-server.mjs && node tests/run-beta-ui.mjs",
-    "test": "node tests/run-all.mjs",
+    "test": "node tests/run-free.mjs",
     "test:ui": "node tests/run-ui.mjs",
     "test:local-art": "node tests/local-art-web.mjs",
     "test:billing-safety": "node tests/billing-test-mode.mjs",
     "test:browser": "node tests/qa-mobile-print.mjs",
     "test:print-browser": "node tests/run-print-browser.mjs",
-    "test:silhouette-browser": "node tests/run-silhouette-browser.mjs",
+    "test:silhouette-browser": "node tests/run-free-print-browser.mjs",
     "test:commander-browser": "node tests/run-commander-browser.mjs",
     "test:device-ai": "node tests/device-ai-downloads.mjs && node tests/device-ai-math.mjs && node tests/device-ai-tokenizer.mjs",
     "test:device-ai-browser": "node tests/device-ai-browser.mjs",
@@ -34,7 +34,9 @@
     "test:postgres": "node tests/postgres-concurrency.mjs",
     "beta:check": "node scripts/beta-preflight.mjs",
     "test:accounts-local": "node tests/local-auth-rest.mjs",
-    "test:supabase-stack": "node tests/supabase-stack.mjs"
+    "test:supabase-stack": "node tests/supabase-stack.mjs",
+    "test:legacy": "node tests/run-all.mjs",
+    "test:free": "node tests/run-free.mjs"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

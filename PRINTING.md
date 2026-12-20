@@ -128,45 +128,42 @@ explicit warning. Saved vault cards are never removed by print-history expiry.
 Use 300 DPI for reliable printing, especially on phones. Higher resolutions remain experimental despite passing automated export checks. Custom backing uploads and every built-in backing design are now free; choose them in Print → Card backs & duplex. A card-specific None setting still overrides the sheet-wide backing.
 
 
-## Free bleed, alignment and Silhouette Print & Cut
+## Layout and Silhouette Print & Cut
 
-Bleed, front/back offsets, registration marks and saved alignment profiles are
-free for guests and signed-in users. No Studio unlock is required. Other paid
-Studio tools keep their existing access rules.
+All creative tools are free. Set Columns and Rows directly above the preview;
+Auto fit restores automatic capacity. Card orientation can rotate every card by
+90 degrees. Neither setting resizes card trim. Bleed and card spacing are in mm.
+Cut guides default to fronts only. Oversized or overlapping grids cannot export.
 
-Choose **Cutting tool → Silhouette Print & Cut**, or open **Bleed & alignment →
-Registration marks → Silhouette Print & Cut · three-point / Type 1**. The preset
-prints a solid square at top-left and L marks at top-right/bottom-left. It is
-the classic three-point pattern, not the Alpha four-point pattern.
+For **eight cards on 8.5 × 11 inch paper in landscape**, choose three-point
+registration, then **8 cards · Letter landscape**. This sets four columns and two
+rows of full-size portrait cards, no bleed or gap, 10 mm insets and compact 5 mm
+arms. It also clears alignment offsets. The regular 20 mm arms will not fit this
+same layout. Match these compact values in your cutter software and test one
+plain-paper sheet; hardware compatibility is not certified. If your Studio version
+cannot reproduce the printed pattern, use matching supported settings and a
+smaller grid. Check all hatched scan areas in Studio before cutting.
 
-The starting values are 15.875 mm inset, 20 mm arms, 0.5 mm line thickness and
-a 5 mm square. Studio versions differ: match the complete pattern and positions
-in your own Registration Marks panel. These are editable preset values, not a
-hardware certification. A conservative blank border of inset + arm/square size
-+ 2 mm is reserved on all sides; card trim is never shrunk to fit. Letter normally
-fits four cards with this preset. Bleed, spacing and paper size can change capacity.
+Both **classic three-point / Type 1** and **Alpha four-point corner** patterns are
+available. Alpha uses four L marks, including the top-left; classic uses a square
+and two L marks. Corner keep-out regions replace the old uniform reserved border;
+card spacing is never increased automatically. Editable mark dimensions, grid,
+rotation, bleed and offsets are retained in alignment profiles and Previous prints.
+Older profiles with on/off values still restore alignment crosshairs.
 
-The print packet automatically includes matching **trim-only SVG and DXF** files
-plus **SILHOUETTE-SETUP.txt**. DXF is for Silhouette Studio Basic; SVG requires an
-edition that imports SVG. The cut files contain closed 2.5 × 3.5 inch rectangles,
-not registration marks or bleed outlines. For paired duplex jobs only the front
-cut file is included so a physical sheet is cut once. Back-only exports include a
-back cut file when you deliberately want to register/cut from that side.
+Packets include PDF and matching print SVG sheets, trim-only SVG/DXF cut paths,
+and **SILHOUETTE-SETUP.txt** with exact placement. DXF supports Studio Basic; SVG
+requires a supporting edition. Imported paths must measure 2.5 × 3.5 inches
+(3.5 × 2.5 when rotated). Do not allow Studio to scale or auto-center them; use
+the supplied top-left coordinates. Paired duplex jobs include a front cut file
+only, so each physical sheet is cut once.
 
-In Studio match the machine, mat, media dimensions, orientation and mark values.
-Import the cut file at **inches / As Is**. Confirm a rectangle measures exactly
-2.5 × 3.5 inches. If Studio centers or moves the imported paths, set the selected
-paths' top-left position to the X/Y listed in SILHOUETTE-SETUP.txt; do not resize
-them. Compare Studio's registration preview to the printed sheet before cutting.
-
-Print at Actual size / 100% with Fit/Shrink and borderless expansion off. Keep
-all marks fully printed and the scan border blank. Glossy glare can impair the
-sensor. Test one ordinary-paper sheet and calibrate in Studio before valuable
-card stock. Physical scanner/cutter interoperability has not been tested here.
-
-Profiles, backups and Previous prints retain the registration preset and its
-mark dimensions. Old on/off profiles continue to restore ordinary crosshairs.
+Print at Actual size / 100%, matching paper and orientation. Disable Fit/Shrink,
+borderless expansion and headers/footers. Verify Studio's mark shapes/positions,
+scan zones and machine/mat settings against the printed sheet. Glossy glare may
+impair sensing. Always test plain paper before valuable card stock.
 
 References: [Silhouette registration overview](https://blog.silhouetteamerica.com/archives/how-to-print-cut),
 [mark controls](https://silhouette-secrets.com/2020/01/21/lets-explore-registration-marks-v4-3/),
+[compact mark/layout specification](https://github.com/Alan-Cha/silhouette-card-maker/blob/main/SPECIFICATION.md),
 and [Silhouette software release notes](https://www.silhouetteamerica.com/software/release-notes/id/3).

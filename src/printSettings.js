@@ -1,4 +1,4 @@
-import {registrationSafeMargin} from './printRegistration.js';
+import {registrationFits} from './printRegistration.js';
 // Physical trim dimensions never depend on paper, preview zoom or DPI.
 export const CARD_WIDTH_IN=2.5;
 export const CARD_HEIGHT_IN=3.5;
@@ -58,6 +58,15 @@ export const CUTTING_TOOLS=[
  {id:'custom',label:'Other tool / my own preference',mm:null,advice:'Set any supported gap in millimeters below and check one test sheet first.'},
 ];
 
-export function getPrintLayout(width,height,margin=0.25,bleed=0,gap=0,registration=false,silhouetteMarks){
- return getLayout(width,height,Math.max(margin,registrationSafeMargin(registration,silhouetteMarks)),bleed,gap);
+export function getPrintLayout(width,height,margin=.25,bleed=0,gap=0,registration=false,silhouetteMarks,grid={}){
+ const rotated=grid.rotation===90,trimWidth=rotated?CARD_HEIGHT_IN:CARD_WIDTH_IN,trimHeight=rotated?CARD_WIDTH_IN:CARD_HEIGHT_IN;
+ const stepWidth=trimWidth+2*bleed,stepHeight=trimHeight+2*bleed;
+ if(![width,height,margin,bleed,gap].every(Number.isFinite)||width<=0||height<=0||margin<0||bleed<0||bleed>.125||gap<0||gap>.5)return {...getLayout(0,0),fits:false};
+ const maxCols=Math.max(0,Math.floor((width-2*margin+gap+1e-8)/(stepWidth+gap))),maxRows=Math.max(0,Math.floor((height-2*margin+gap+1e-8)/(stepHeight+gap)));
+ const manual=Number.isInteger(grid.cols)&&grid.cols>0&&Number.isInteger(grid.rows)&&grid.rows>0;
+ const make=(cols,rows)=>({cols,rows,capacity:cols*rows,gridWidth:cols*stepWidth+Math.max(0,cols-1)*gap,gridHeight:rows*stepHeight+Math.max(0,rows-1)*gap,stepWidth,stepHeight,gap,rotation:rotated?90:0,trimWidth,trimHeight});
+ if(manual){const layout=make(Math.min(30,grid.cols),Math.min(30,grid.rows));layout.fits=layout.cols<=maxCols&&layout.rows<=maxRows&&registrationFits(width,height,layout,registration,silhouetteMarks,{guidePad:grid.guidePad||0});return layout;}
+ let best=make(0,0);
+ for(let cols=maxCols;cols>0;cols--)for(let rows=maxRows;rows>0;rows--){const layout=make(cols,rows);if(layout.capacity>best.capacity&&registrationFits(width,height,layout,registration,silhouetteMarks,{guidePad:grid.guidePad||0}))best=layout;}
+ return best;
 }

@@ -1,4 +1,4 @@
-import {registrationMode,silhouetteGeometry} from './printRegistration.js';
+import {registrationMode,silhouetteGeometry,isSilhouette,registrationCollision} from './printRegistration.js';
 import {checkPrintRasterBudget} from './printMemory.js';
 import {inspectPrintQuality} from './printQuality.js';
 import {CARD_WIDTH_IN,CARD_HEIGHT_IN} from './printSettings.js';
@@ -24,17 +24,18 @@ export async function waitForPrintAssets(root, timeout=30000) {
 }
 export function printGeometry({width,height,layout,bleed=0,guides=false,registration=false,silhouetteMarks,backX=0,backY=0,frontX=0,frontY=0,guideStyle='corners',guideSides='both',guideColor='#464646'},sheet) {
   if(![width,height,layout.cols,layout.stepWidth,layout.stepHeight,layout.gridWidth,layout.gridHeight,bleed,backX,backY,frontX,frontY].every(Number.isFinite)||width<=0||height<=0||layout.cols<1) throw new Error('Invalid print dimensions.');
-  if(Math.abs(layout.stepWidth-2*bleed-CARD_WIDTH_IN)>1e-8||Math.abs(layout.stepHeight-2*bleed-CARD_HEIGHT_IN)>1e-8)throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Cards cannot be resized to fit paper.');
+  const trimWidth=layout.rotation===90?CARD_HEIGHT_IN:CARD_WIDTH_IN,trimHeight=layout.rotation===90?CARD_WIDTH_IN:CARD_HEIGHT_IN;
+  if(Math.abs(layout.stepWidth-2*bleed-trimWidth)>1e-8||Math.abs(layout.stepHeight-2*bleed-trimHeight)>1e-8)throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Cards cannot be resized to fit paper.');
   const left=(width-layout.gridWidth)/2+(sheet.side==='back'?backX:frontX),top=(height-layout.gridHeight)/2+(sheet.side==='back'?backY:frontY);
   const cells=sheet.cards.map(({slot})=>({slot,x:left+(slot%layout.cols)*(layout.stepWidth+(layout.gap||0)),y:top+Math.floor(slot/layout.cols)*(layout.stepHeight+(layout.gap||0)),width:layout.stepWidth,height:layout.stepHeight}));
   const lines=[],circles=[];
   if(guides&&(guideSides==='both'||guideSides===(sheet.side==='back'?'backs':'fronts'))) for(const cell of cells){const x=cell.x+bleed,y=cell.y+bleed;
-    if(guideStyle==='full'){lines.push([x,y,x+CARD_WIDTH_IN,y],[x,y+CARD_HEIGHT_IN,x+CARD_WIDTH_IN,y+CARD_HEIGHT_IN],[x,y,x,y+CARD_HEIGHT_IN],[x+CARD_WIDTH_IN,y,x+CARD_WIDTH_IN,y+CARD_HEIGHT_IN]);continue;}
-    for(const cx of [x,x+CARD_WIDTH_IN]) lines.push([cx,y-.06,cx,y],[cx,y+CARD_HEIGHT_IN,cx,y+CARD_HEIGHT_IN+.06]);
-    for(const cy of [y,y+CARD_HEIGHT_IN]) lines.push([x-.06,cy,x,cy],[x+CARD_WIDTH_IN,cy,x+CARD_WIDTH_IN+.06,cy]);
+    if(guideStyle==='full'){lines.push([x,y,x+trimWidth,y],[x,y+trimHeight,x+trimWidth,y+trimHeight],[x,y,x,y+trimHeight],[x+trimWidth,y,x+trimWidth,y+trimHeight]);continue;}
+    for(const cx of [x,x+trimWidth]) lines.push([cx,y-.06,cx,y],[cx,y+trimHeight,cx,y+trimHeight+.06]);
+    for(const cy of [y,y+trimHeight]) lines.push([x-.06,cy,x,cy],[x+trimWidth,cy,x+trimWidth+.06,cy]);
   }
   if(registrationMode(registration)==='crosshair') for(const [x,y] of [[.2,.2],[width-.2,.2],[.2,height-.2],[width-.2,height-.2]]){circles.push([x,y,.055]);lines.push([x-.1,y,x+.1,y],[x,y-.1,x,y+.1]);}
-  return {cells,lines,circles,bleed,...(registrationMode(registration)==='silhouette'?{registration:silhouetteGeometry(width,height,silhouetteMarks)}:{}),trimWidth:CARD_WIDTH_IN,trimHeight:CARD_HEIGHT_IN,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
+  return {cells,lines,circles,bleed,rotation:layout.rotation||0,...(isSilhouette(registration)?{registration:silhouetteGeometry(width,height,silhouetteMarks,registration)}:{}),trimWidth:trimWidth,trimHeight:trimHeight,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
 }
 // html-to-image otherwise suppresses failed remote-image fetches and exports blanks.
 async function embedPrintImages(node,cache) {
@@ -108,10 +109,10 @@ export function validatePrintJob(job){
     if(!Number.isFinite(bleed)||bleed<0)throw new Error('Invalid print bleed.');
     for(const cell of page.cells){
       if(![cell.x,cell.y,cell.width,cell.height].every(Number.isFinite)||
-        Math.abs(cell.width-2*bleed-CARD_WIDTH_IN)>1e-8||
-        Math.abs(cell.height-2*bleed-CARD_HEIGHT_IN)>1e-8)
+        Math.abs(cell.width-2*bleed-(page.rotation===90?CARD_HEIGHT_IN:CARD_WIDTH_IN))>1e-8||
+        Math.abs(cell.height-2*bleed-(page.rotation===90?CARD_WIDTH_IN:CARD_HEIGHT_IN))>1e-8)
         throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Export stopped to prevent incorrect sizing.');
-      if(page.registration?.mode==='silhouette'){const safe=page.registration.safeMargin;if(!Number.isFinite(safe)||cell.x<safe-1e-8||cell.y<safe-1e-8||cell.x+cell.width>job.width-safe+1e-8||cell.y+cell.height>job.height-safe+1e-8)throw new Error('Cards overlap the Silhouette scanning border. Reduce bleed/offsets or use larger paper.');}
+      if(page.registration&&registrationCollision(cell,page.registration,page.lines.length?.06:0))throw new Error('Cards or guides overlap a Silhouette corner scan area. Reduce the grid, bleed or offsets, or choose larger paper.');
       if(cell.x< -1e-8||cell.y< -1e-8||cell.x+cell.width>job.width+1e-8||cell.y+cell.height>job.height+1e-8)
         throw new Error('Full-size cards do not fit this paper. Choose larger paper or fewer cards per sheet.');
     }
@@ -170,7 +171,7 @@ export function calibrationJob(settings,flip='long',duplex=true){
  if(duplex)sheets.push({side:'back',cards:cards.map((c)=>({slot:backSlot(c.slot,layout.cols,layout.rows,flip,width>height),frontSlot:c.slot}))});
  return {width,height,pages:sheets.map(sheet=>{
   const g=printGeometry({...settings,guides:true,guideSides:'both'},sheet),rects=[],texts=[];
-  g.cells.forEach((c,i)=>{const x=c.x+bleed,y=c.y+bleed;rects.push({x,y,width:CARD_WIDTH_IN,height:CARD_HEIGHT_IN});
+  g.cells.forEach((c,i)=>{const x=c.x+bleed,y=c.y+bleed;rects.push({x,y,width:g.trimWidth,height:g.trimHeight});
    texts.push({x:x+.15,y:y+.3,text:`${sheet.side==='front'?'FRONT':'BACK'} ${(sheet.cards[i].frontSlot??sheet.cards[i].slot)+1}`},{x:x+.15,y:y+.5,text:'Trim: 2.5 x 3.5 in / 63.5 x 88.9 mm'});
    g.lines.push([x+.3,y+.9,x+1.3,y+.9],[x+.3,y+.84,x+.3,y+.96],[x+1.3,y+.84,x+1.3,y+.96]);
    texts.push({x:x+.15,y:y+1.15,text:'Measure line: 1 inch / 25.4 mm'});

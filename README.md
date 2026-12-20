@@ -1,5 +1,7 @@
 # The Proxy Plane 2.6.5 — private-beta test candidate
 
+**Free print tools:** bleed, alignment offsets/profiles and registration marks are free. Print settings now include a classic Silhouette three-point preset; its packet includes trim-only SVG/DXF files and setup instructions. Match your Studio settings and test a plain-paper sheet first. See [PRINTING.md](PRINTING.md).
+
 **Commander Deck Builder:** open Deck Builder in the navigation for commander-specific strategies, explained card suggestions, deck checks, mana analysis, imports and print transfer. Its Combos tab checks 27 hand-authored interactions, identifies named pieces already in the deck and explains missing pieces and extra setup. Scryfall data and this builder stay free. See [builder details and validation](docs/qa/commander-builder.md).
 
 Current setup: [BETA_SETUP.md](BETA_SETUP.md). Copy the tracked, nonsecret [environment template](config/beta.env.example) to an untracked `.env` and provide credentials securely. The user explicitly approved the focused existing-backend upgrade and protected beta connection; preexisting table fingerprints were preserved. Use disposable local/CI services for mutation-based fixtures, preserve real user data, and do not replay baseline setup. No new paid resource or production deployment is required.

@@ -52,7 +52,7 @@ in an export.
 Starting presets choose centered Letter/A4 or Letter with cutting space. They
 reset bleed and alignment offsets; they retain your queue, backs and artwork.
 Spacing accepts 0–12.7 mm of blank space between cells. Bleed remains a separate
-Studio setting that duplicates expanded artwork behind the trim-size card.
+free print setting that duplicates expanded artwork behind the trim-size card.
 Both reduce sheet capacity when necessary. A smaller custom paper with no full
 card capacity blocks export.
 
@@ -76,7 +76,7 @@ spacing, bleed, duplex edge and allowed offsets without using your card artwork.
 Front/back numbers correspond through the paper when flipped on the selected
 edge. Measure a trim rectangle (2.5 × 3.5 inches) and its one-inch ruler. Check
 color swatches and front/back alignment before a real deck. It can run with an
-empty queue. Studio profiles now also remember front offsets, spacing, quality,
+empty queue. Alignment profiles now also remember front offsets, spacing, quality,
 guide mode/color/sides and the guide toggle; old profiles use sensible defaults.
 
 Reference workflows inspected: https://www.mtgproxy.net/printing-guide and
@@ -126,3 +126,47 @@ explicit warning. Saved vault cards are never removed by print-history expiry.
 ## Recommended production setting
 
 Use 300 DPI for reliable printing, especially on phones. Higher resolutions remain experimental despite passing automated export checks. Custom backing uploads and every built-in backing design are now free; choose them in Print → Card backs & duplex. A card-specific None setting still overrides the sheet-wide backing.
+
+
+## Free bleed, alignment and Silhouette Print & Cut
+
+Bleed, front/back offsets, registration marks and saved alignment profiles are
+free for guests and signed-in users. No Studio unlock is required. Other paid
+Studio tools keep their existing access rules.
+
+Choose **Cutting tool → Silhouette Print & Cut**, or open **Bleed & alignment →
+Registration marks → Silhouette Print & Cut · three-point / Type 1**. The preset
+prints a solid square at top-left and L marks at top-right/bottom-left. It is
+the classic three-point pattern, not the Alpha four-point pattern.
+
+The starting values are 15.875 mm inset, 20 mm arms, 0.5 mm line thickness and
+a 5 mm square. Studio versions differ: match the complete pattern and positions
+in your own Registration Marks panel. These are editable preset values, not a
+hardware certification. A conservative blank border of inset + arm/square size
++ 2 mm is reserved on all sides; card trim is never shrunk to fit. Letter normally
+fits four cards with this preset. Bleed, spacing and paper size can change capacity.
+
+The print packet automatically includes matching **trim-only SVG and DXF** files
+plus **SILHOUETTE-SETUP.txt**. DXF is for Silhouette Studio Basic; SVG requires an
+edition that imports SVG. The cut files contain closed 2.5 × 3.5 inch rectangles,
+not registration marks or bleed outlines. For paired duplex jobs only the front
+cut file is included so a physical sheet is cut once. Back-only exports include a
+back cut file when you deliberately want to register/cut from that side.
+
+In Studio match the machine, mat, media dimensions, orientation and mark values.
+Import the cut file at **inches / As Is**. Confirm a rectangle measures exactly
+2.5 × 3.5 inches. If Studio centers or moves the imported paths, set the selected
+paths' top-left position to the X/Y listed in SILHOUETTE-SETUP.txt; do not resize
+them. Compare Studio's registration preview to the printed sheet before cutting.
+
+Print at Actual size / 100% with Fit/Shrink and borderless expansion off. Keep
+all marks fully printed and the scan border blank. Glossy glare can impair the
+sensor. Test one ordinary-paper sheet and calibrate in Studio before valuable
+card stock. Physical scanner/cutter interoperability has not been tested here.
+
+Profiles, backups and Previous prints retain the registration preset and its
+mark dimensions. Old on/off profiles continue to restore ordinary crosshairs.
+
+References: [Silhouette registration overview](https://blog.silhouetteamerica.com/archives/how-to-print-cut),
+[mark controls](https://silhouette-secrets.com/2020/01/21/lets-explore-registration-marks-v4-3/),
+and [Silhouette software release notes](https://www.silhouetteamerica.com/software/release-notes/id/3).

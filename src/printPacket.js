@@ -1,3 +1,4 @@
+import {silhouetteCutFiles} from './silhouetteCutFiles.js';
 import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate';
 import {capturePrintPDF} from './printPDF.js';
 import {createSVGAccumulator} from './printSVG.js';
@@ -10,6 +11,7 @@ export async function capturePrintPacket(root,pages,settings,capture){
   settings.signal?.throwIfAborted();
   const pdfBytes=new Uint8Array(result.pdf.output('arraybuffer')),files={[PDF_NAME]:[pdfBytes,{level:0}]};let used=pdfBytes.byteLength;
   for(const page of collector.pages){const bytes=strToU8(page.svg);used+=bytes.length;if(used>limits.maxRasterBytes*2)throw new Error('This print packet is too large. Select a smaller page range and retry.');files[page.name]=bytes;}
+  for(const [name,text] of Object.entries(silhouetteCutFiles(pages,settings,settings.pageIndices||pages.map((_,i)=>i)))){const bytes=strToU8(text);used+=bytes.length;if(used>limits.maxRasterBytes*2)throw new Error('This print packet is too large. Select fewer pages.');files[name]=bytes;}
   files['PRINT-README.txt']=strToU8(`The Proxy Plane print packet\n\nPrint ${PDF_NAME} at Actual size / 100%, matching ${settings.width} x ${settings.height} inch paper. Each SVG is the matching full-size sheet with embedded card artwork and vector cut guides. Preview zoom does not change card size.\n`);
   const packetBlob=new Blob([zipSync(files,{level:1})],{type:'application/zip'});settings.signal?.throwIfAborted();
   return {pdfBlob:new Blob([pdfBytes],{type:'application/pdf'}),packetBlob,svgPages:collector.pages,width:settings.width,height:settings.height,qualityWarnings:result.qualityWarnings};

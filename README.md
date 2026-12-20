@@ -22,7 +22,7 @@ subscription already held in Stripe.
 ## Print and test
 
 Print → Bleed & alignment → Registration marks supports classic three-point and
-Alpha four-point patterns. **8 cards · Letter landscape** creates a four-column,
+Alpha four-point patterns. **8 cards · Letter landscape** above the preview creates a four-column,
 two-row 8.5 × 11 inch sheet with compact marks and exact 2.5 × 3.5 inch cards.
 Rows/columns, card rotation and spacing are editable. Use 300 DPI for reliability.
 See [PRINTING.md](PRINTING.md) for matching Studio settings and hardware limitations.

@@ -35,7 +35,7 @@ export function printGeometry({width,height,layout,bleed=0,guides=false,registra
     for(const cy of [y,y+trimHeight]) lines.push([x-.06,cy,x,cy],[x+trimWidth,cy,x+trimWidth+.06,cy]);
   }
   if(registrationMode(registration)==='crosshair') for(const [x,y] of [[.2,.2],[width-.2,.2],[.2,height-.2],[width-.2,height-.2]]){circles.push([x,y,.055]);lines.push([x-.1,y,x+.1,y],[x,y-.1,x,y+.1]);}
-  return {cells,lines,circles,bleed,rotation:layout.rotation||0,...(isSilhouette(registration)?{registration:silhouetteGeometry(width,height,silhouetteMarks,registration)}:{}),trimWidth:trimWidth,trimHeight:trimHeight,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
+  return {cells,lines,circles,bleed,scanPad:guides&&guideStyle==='corners'&&(guideSides==='both'||guideSides===(sheet.side==='back'?'backs':'fronts'))?.06:0,rotation:layout.rotation||0,...(isSilhouette(registration)?{registration:silhouetteGeometry(width,height,silhouetteMarks,registration)}:{}),trimWidth:trimWidth,trimHeight:trimHeight,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
 }
 // html-to-image otherwise suppresses failed remote-image fetches and exports blanks.
 async function embedPrintImages(node,cache) {
@@ -112,7 +112,7 @@ export function validatePrintJob(job){
         Math.abs(cell.width-2*bleed-(page.rotation===90?CARD_HEIGHT_IN:CARD_WIDTH_IN))>1e-8||
         Math.abs(cell.height-2*bleed-(page.rotation===90?CARD_WIDTH_IN:CARD_HEIGHT_IN))>1e-8)
         throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Export stopped to prevent incorrect sizing.');
-      if(page.registration&&registrationCollision(cell,page.registration,page.lines.length?.06:0))throw new Error('Cards or guides overlap a Silhouette corner scan area. Reduce the grid, bleed or offsets, or choose larger paper.');
+      if(page.registration&&registrationCollision(cell,page.registration,page.scanPad??(page.lines.length?.06:0)))throw new Error('Cards or guides overlap a Silhouette corner scan area. Reduce the grid, bleed or offsets, or choose larger paper.');
       if(cell.x< -1e-8||cell.y< -1e-8||cell.x+cell.width>job.width+1e-8||cell.y+cell.height>job.height+1e-8)
         throw new Error('Full-size cards do not fit this paper. Choose larger paper or fewer cards per sheet.');
     }

@@ -70,3 +70,15 @@ export function getPrintLayout(width,height,margin=.25,bleed=0,gap=0,registratio
  for(let cols=maxCols;cols>0;cols--)for(let rows=maxRows;rows>0;rows--){const layout=make(cols,rows);if(layout.capacity>best.capacity&&registrationFits(width,height,layout,registration,silhouetteMarks,{guidePad:grid.guidePad||0}))best=layout;}
  return best;
 }
+
+// Use compact optical marks when they make the requested full-size grid possible.
+// Spacing, bleed, card dimensions and alignment offsets are never silently changed.
+export function planPrintLayout(width,height,margin,bleed,gap,registration,marks,grid={},autoRegistration=true){
+ const layout=getPrintLayout(width,height,margin,bleed,gap,registration,marks,grid);
+ if(!autoRegistration||!['silhouette','silhouette-alpha'].includes(registration))return {layout,marks,adjusted:false};
+ const compact={...marks,inset:10,length:5};
+ const candidate=getPrintLayout(width,height,margin,bleed,gap,registration,compact,grid);
+ const manual=grid.cols>0&&grid.rows>0;
+ if(manual?layout.fits===false&&candidate.fits===true:candidate.capacity>layout.capacity)return {layout:candidate,marks:compact,adjusted:true};
+ return {layout,marks,adjusted:false};
+}

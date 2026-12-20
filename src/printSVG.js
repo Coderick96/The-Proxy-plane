@@ -11,7 +11,7 @@ function imageSVG(cell){
  return `<image x="${cell.x}" y="${cell.y}" width="${cell.width}" height="${cell.height}" preserveAspectRatio="none" xlink:href="${cell.image}"/>`;
 }
 function sheetEnd(page){
- return `<g fill="none" stroke="${xml(page.guideColor||'#464646')}" stroke-width="0.005">${page.lines.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')}${page.circles.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}${(page.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${xml(r.fill||'none')}"/>`).join('')}</g>${(page.texts||[]).map(t=>`<text x="${t.x}" y="${t.y}" fill="#222222" font-size="0.1" font-family="sans-serif">${xml(t.text)}</text>`).join('')}</svg>`;
+ return `<g fill="none" stroke="${xml(page.guideColor||'#464646')}" stroke-width="0.005">${page.lines.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')}${page.circles.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}${(page.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${xml(r.fill||'none')}"/>`).join('')}</g>${(page.registration?.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="#000000" stroke="none"/>`).join('')}${(page.texts||[]).map(t=>`<text x="${t.x}" y="${t.y}" fill="#222222" font-size="0.1" font-family="sans-serif">${xml(t.text)}</text>`).join('')}</svg>`;
 }
 export function printSVGPages(job){
  validatePrintJob(job);

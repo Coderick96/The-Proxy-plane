@@ -1,3 +1,4 @@
+import {SILHOUETTE_LIMITS} from './printRegistration.js';
 // Validate before any React state update. Legacy backups may omit newer sections.
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const fail=path=>{throw new Error(`Invalid backup: ${path}. No data was imported.`)};
@@ -29,7 +30,7 @@ function design(v,path){
 }
 const card=(v,p)=>{record(v,p);design(v,p)};
 const named=(v,p)=>{record(v,p);if(typeof v.name!=='string')fail(`${p}.name must be text`)};
-const profile=(v,p)=>{named(v,p);for(const key of ['paperId','orientation','mediaId','duplexFlip','printerId'])if(typeof v[key]!=='string')fail(`${p}.${key} must be text`);for(const key of ['bleed','backX','backY','margin','customWidth','customHeight'])if(typeof v[key]!=='number')fail(`${p}.${key} must be a number`);if(typeof v.registration!=='boolean')fail(`${p}.registration must be boolean`);for(const [k,x] of Object.entries(v)){if(x!==null&&!['string','boolean','number'].includes(typeof x))fail(`${p}.${k} must be a scalar`);}for(const key of ['bleed','backX','backY','frontX','frontY','gap','dpi','margin','customWidth','customHeight'])optional(v,key,'number',p);optional(v,'registration','boolean',p);optional(v,'guides','boolean',p);for(const key of ['guideStyle','guideSides','guideColor'])optional(v,key,'string',p)};
+const profile=(v,p)=>{named(v,p);for(const key of ['paperId','orientation','mediaId','duplexFlip','printerId'])if(typeof v[key]!=='string')fail(`${p}.${key} must be text`);for(const key of ['bleed','backX','backY','margin','customWidth','customHeight'])if(typeof v[key]!=='number')fail(`${p}.${key} must be a number`);if(typeof v.registration!=='boolean'&&v.registration!=='silhouette')fail(`${p}.registration must be boolean or silhouette`);for(const [k,x] of Object.entries(v)){if(x!==null&&!['string','boolean','number'].includes(typeof x))fail(`${p}.${k} must be a scalar`);}for(const key of ['bleed','backX','backY','frontX','frontY','gap','dpi','margin','customWidth','customHeight','silhouetteInset','silhouetteLength','silhouetteThickness','silhouetteSquare'])optional(v,key,'number',p);optional(v,'guides','boolean',p);for(const key of ['guideStyle','guideSides','guideColor'])optional(v,key,'string',p);for(const [key,[min,max]] of Object.entries(SILHOUETTE_LIMITS)){const field='silhouette'+key[0].toUpperCase()+key.slice(1);if(v[field]!=null&&(typeof v[field]!=='number'||v[field]<min||v[field]>max))fail(`${p}.${field} is outside the supported range`);}};
 export function validateBackup(value){
  if(!object(value))fail('root must be an object');jsonTree(value);
  const sections=['projects','printQueue','collections','templates','versions','printProfiles','deckDraft'];

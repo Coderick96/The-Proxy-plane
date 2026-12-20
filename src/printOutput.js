@@ -1,3 +1,4 @@
+import {registrationMode,silhouetteGeometry} from './printRegistration.js';
 import {checkPrintRasterBudget} from './printMemory.js';
 import {inspectPrintQuality} from './printQuality.js';
 import {CARD_WIDTH_IN,CARD_HEIGHT_IN} from './printSettings.js';
@@ -21,7 +22,7 @@ export async function waitForPrintAssets(root, timeout=30000) {
     ]);
   } finally { clearTimeout(timer); }
 }
-export function printGeometry({width,height,layout,bleed=0,guides=false,registration=false,backX=0,backY=0,frontX=0,frontY=0,guideStyle='corners',guideSides='both',guideColor='#464646'},sheet) {
+export function printGeometry({width,height,layout,bleed=0,guides=false,registration=false,silhouetteMarks,backX=0,backY=0,frontX=0,frontY=0,guideStyle='corners',guideSides='both',guideColor='#464646'},sheet) {
   if(![width,height,layout.cols,layout.stepWidth,layout.stepHeight,layout.gridWidth,layout.gridHeight,bleed,backX,backY,frontX,frontY].every(Number.isFinite)||width<=0||height<=0||layout.cols<1) throw new Error('Invalid print dimensions.');
   if(Math.abs(layout.stepWidth-2*bleed-CARD_WIDTH_IN)>1e-8||Math.abs(layout.stepHeight-2*bleed-CARD_HEIGHT_IN)>1e-8)throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Cards cannot be resized to fit paper.');
   const left=(width-layout.gridWidth)/2+(sheet.side==='back'?backX:frontX),top=(height-layout.gridHeight)/2+(sheet.side==='back'?backY:frontY);
@@ -32,8 +33,8 @@ export function printGeometry({width,height,layout,bleed=0,guides=false,registra
     for(const cx of [x,x+CARD_WIDTH_IN]) lines.push([cx,y-.06,cx,y],[cx,y+CARD_HEIGHT_IN,cx,y+CARD_HEIGHT_IN+.06]);
     for(const cy of [y,y+CARD_HEIGHT_IN]) lines.push([x-.06,cy,x,cy],[x+CARD_WIDTH_IN,cy,x+CARD_WIDTH_IN+.06,cy]);
   }
-  if(registration) for(const [x,y] of [[.2,.2],[width-.2,.2],[.2,height-.2],[width-.2,height-.2]]){circles.push([x,y,.055]);lines.push([x-.1,y,x+.1,y],[x,y-.1,x,y+.1]);}
-  return {cells,lines,circles,bleed,trimWidth:CARD_WIDTH_IN,trimHeight:CARD_HEIGHT_IN,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
+  if(registrationMode(registration)==='crosshair') for(const [x,y] of [[.2,.2],[width-.2,.2],[.2,height-.2],[width-.2,height-.2]]){circles.push([x,y,.055]);lines.push([x-.1,y,x+.1,y],[x,y-.1,x,y+.1]);}
+  return {cells,lines,circles,bleed,...(registrationMode(registration)==='silhouette'?{registration:silhouetteGeometry(width,height,silhouetteMarks)}:{}),trimWidth:CARD_WIDTH_IN,trimHeight:CARD_HEIGHT_IN,guideColor:/^#[a-f\d]{6}$/i.test(guideColor)?guideColor:'#464646'};
 }
 // html-to-image otherwise suppresses failed remote-image fetches and exports blanks.
 async function embedPrintImages(node,cache) {
@@ -110,6 +111,7 @@ export function validatePrintJob(job){
         Math.abs(cell.width-2*bleed-CARD_WIDTH_IN)>1e-8||
         Math.abs(cell.height-2*bleed-CARD_HEIGHT_IN)>1e-8)
         throw new Error('Card trim must be exactly 63.5 × 88.9 mm. Export stopped to prevent incorrect sizing.');
+      if(page.registration?.mode==='silhouette'){const safe=page.registration.safeMargin;if(!Number.isFinite(safe)||cell.x<safe-1e-8||cell.y<safe-1e-8||cell.x+cell.width>job.width-safe+1e-8||cell.y+cell.height>job.height-safe+1e-8)throw new Error('Cards overlap the Silhouette scanning border. Reduce bleed/offsets or use larger paper.');}
       if(cell.x< -1e-8||cell.y< -1e-8||cell.x+cell.width>job.width+1e-8||cell.y+cell.height>job.height+1e-8)
         throw new Error('Full-size cards do not fit this paper. Choose larger paper or fewer cards per sheet.');
     }
@@ -119,7 +121,7 @@ export function validatePrintJob(job){
 export function printHTML(job) {
   validatePrintJob(job);
   const {width,height}=job;
-  const pages=job.pages.map(page=>`<section class="sheet">${page.cells.map(c=>`<img alt="" src="${c.image}" style="left:${c.x}in;top:${c.y}in;width:${c.width}in;height:${c.height}in">`).join('')}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" style="stroke:${page.guideColor||'#464646'}">${page.lines.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')}${page.circles.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}${(page.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${r.fill||'none'}"/>`).join('')}${(page.texts||[]).map(t=>`<text x="${t.x}" y="${t.y}" fill="#222" stroke="none" font-size=".1" font-family="sans-serif">${escapeHTML(t.text)}</text>`).join('')}</svg></section>`).join('');
+  const pages=job.pages.map(page=>`<section class="sheet">${page.cells.map(c=>`<img alt="" src="${c.image}" style="left:${c.x}in;top:${c.y}in;width:${c.width}in;height:${c.height}in">`).join('')}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" style="stroke:${page.guideColor||'#464646'}">${page.lines.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('')}${page.circles.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}${(page.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${r.fill||'none'}"/>`).join('')}${(page.registration?.rects||[]).map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="#000000" stroke="none"/>`).join('')}${(page.texts||[]).map(t=>`<text x="${t.x}" y="${t.y}" fill="#222" stroke="none" font-size=".1" font-family="sans-serif">${escapeHTML(t.text)}</text>`).join('')}</svg></section>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><title>The Proxy Plane — Print</title><style>@page{size:${width}in ${height}in;margin:0}*{box-sizing:border-box;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}html,body{margin:0;padding:0;background:white;color:black}.sheet{position:relative;width:${width}in;height:${height}in;overflow:hidden;break-inside:avoid;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sheet>img{position:absolute;display:block;max-width:none}.sheet>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#464646;stroke-width:.005;pointer-events:none}</style></head><body>${pages}</body></html>`;
 }
 export function addJobToPDF(pdf,job) {
@@ -133,6 +135,7 @@ export function addJobToPDF(pdf,job) {
     for(const l of page.lines)pdf.line(...l);
     for(const c of page.circles)pdf.circle(...c);
     for(const r of page.rects||[]){if(r.fill)pdf.setFillColor(r.fill);pdf.rect(r.x,r.y,r.width,r.height,r.fill?'FD':'S');}
+    if(page.registration?.rects?.length){pdf.setFillColor('#000000');for(const r of page.registration.rects)pdf.rect(r.x,r.y,r.width,r.height,'F');}
     if(page.texts?.length){pdf.setTextColor('#222222');pdf.setFontSize(7.2);for(const t of page.texts)pdf.text(t.text,t.x,t.y);}
   });
   return pdf;

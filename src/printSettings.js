@@ -1,3 +1,4 @@
+import {registrationSafeMargin} from './printRegistration.js';
 // Physical trim dimensions never depend on paper, preview zoom or DPI.
 export const CARD_WIDTH_IN=2.5;
 export const CARD_HEIGHT_IN=3.5;
@@ -53,5 +54,10 @@ export const CUTTING_TOOLS=[
  {id:'rotary',label:'Rotary paper cutter',mm:2,advice:'A small gutter gives room to line up straight cuts.'},
  {id:'guillotine',label:'Guillotine / paper trimmer',mm:3,advice:'A medium gutter leaves room to align the blade and trim.'},
  {id:'die',label:'Die cutter',mm:6,advice:'Match the gap to the actual die pitch, outer edge and cutting mat. The suggested gap is only a starting point.'},
+ {id:'silhouette',label:'Silhouette Print & Cut',mm:0,advice:'Classic three-point registration is enabled when selected. Match the paper and mark settings in Silhouette Studio; test the supplied cut file on plain paper.'},
  {id:'custom',label:'Other tool / my own preference',mm:null,advice:'Set any supported gap in millimeters below and check one test sheet first.'},
 ];
+
+export function getPrintLayout(width,height,margin=0.25,bleed=0,gap=0,registration=false,silhouetteMarks){
+ return getLayout(width,height,Math.max(margin,registrationSafeMargin(registration,silhouetteMarks)),bleed,gap);
+}

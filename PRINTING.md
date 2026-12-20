@@ -135,8 +135,10 @@ Auto fit restores automatic capacity. Card orientation can rotate every card by
 90 degrees. Neither setting resizes card trim. Bleed and card spacing are in mm.
 Cut guides default to fronts only. Oversized or overlapping grids cannot export.
 
-For **eight cards on 8.5 × 11 inch paper in landscape**, choose three-point
-registration, then **8 cards · Letter landscape**. This sets four columns and two
+For **eight cards on 8.5 × 11 inch paper in landscape**, choose
+**8 cards · Letter landscape** above the preview. You can also select Landscape
+and three-point registration normally: automatic mark fitting enables the same
+eight-card grid without a separate setup step. This sets four columns and two
 rows of full-size portrait cards, no bleed or gap, 10 mm insets and compact 5 mm
 arms. It also clears alignment offsets. The regular 20 mm arms will not fit this
 same layout. Match these compact values in your cutter software and test one

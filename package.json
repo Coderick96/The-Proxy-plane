@@ -1,6 +1,6 @@
 {
   "name": "the-proxy-plane",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -36,7 +36,8 @@
     "test:accounts-local": "node tests/local-auth-rest.mjs",
     "test:supabase-stack": "node tests/supabase-stack.mjs",
     "test:legacy": "node tests/run-all.mjs",
-    "test:free": "node tests/run-free.mjs"
+    "test:free": "node tests/run-free.mjs",
+    "test:landscape": "node tests/run-landscape-print-browser.mjs"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

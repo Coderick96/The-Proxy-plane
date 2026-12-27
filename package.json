@@ -1,6 +1,6 @@
 {
   "name": "the-proxy-plane",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -38,7 +38,8 @@
     "test:legacy": "node tests/run-all.mjs",
     "test:free": "node tests/run-free.mjs",
     "test:landscape": "node tests/run-landscape-print-browser.mjs",
-    "test:library": "node tests/library-filters.mjs && node tests/run-library-exports-browser.mjs"
+    "test:library": "node tests/library-filters.mjs && node tests/run-library-exports-browser.mjs",
+    "test:launch": "node tests/public-launch-db.mjs && node tests/public-launch.mjs && node tests/run-public-launch-browser.mjs"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

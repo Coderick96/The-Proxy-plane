@@ -11,7 +11,7 @@ try{
  await as('authenticated',newUser);assert.equal((await db.query('select public.pp_beta_allowed() allowed')).rows[0].allowed,true);
  const card=id(20);await db.query("insert into public.proxy_kingdom_projects(id,user_id,title,project_json)values($1,$2,'Private launch card',$3)",[card,newUser,JSON.stringify({id:card,name:'Private launch card',back:{mode:'none'}})]);
  assert.equal((await db.query('select count(*)::int n from public.proxy_kingdom_projects')).rows[0].n,1);assert.equal((await db.query('select public.pp_my_access() value')).rows[0].value.studio,true);
- await as('anon');assert.equal((await db.query('select public.pp_beta_allowed() allowed')).rows[0].allowed,true);assert.equal((await db.query('select count(*)::int n from public.proxy_kingdom_projects')).rows[0].n,0);await db.query('select * from public.pk_gallery()');
+ await as('anon');assert.equal((await db.query('select public.pp_beta_allowed() allowed')).rows[0].allowed,true);try{assert.equal((await db.query('select count(*)::int n from public.proxy_kingdom_projects')).rows[0].n,0);}catch(error){assert.equal(error.code,'42501');}await db.query('select * from public.pk_gallery()');
  await as('authenticated',other);assert.equal((await db.query('select count(*)::int n from public.proxy_kingdom_projects')).rows[0].n,0);assert.equal((await db.query("update public.proxy_kingdom_projects set title='stolen' where id=$1 returning id",[card])).rows.length,0);
  assert.equal((await db.query("select has_function_privilege('anon','public.pp_apply_purchase(uuid,text,text)','execute') allowed")).rows[0].allowed,false);
  console.log('PASS public admission: new accounts need no seat; anonymous/other-owner private cards stay inaccessible; free Studio and purchase privilege boundaries retained.');

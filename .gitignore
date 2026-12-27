@@ -21,3 +21,6 @@ test-results/
 # Supabase CLI local state and generated credentials
 supabase/.temp/
 supabase/.branches/
+
+# Private operator database exports
+/private-backups/

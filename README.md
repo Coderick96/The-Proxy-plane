@@ -1,3 +1,5 @@
+Public launch setup and backup limitations: [LAUNCH.md](LAUNCH.md). Support: manafiquetcg@yahoo.com.
+
 # The Proxy Plane — free creative tools
 
 Search and import cards, build Commander decks, customize cards and backs, save

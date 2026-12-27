@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://proxy-plane-beta.vercel.app/sitemap.xml

@@ -169,3 +169,22 @@ References: [Silhouette registration overview](https://blog.silhouetteamerica.co
 [mark controls](https://silhouette-secrets.com/2020/01/21/lets-explore-registration-marks-v4-3/),
 [compact mark/layout specification](https://github.com/Alan-Cha/silhouette-card-maker/blob/main/SPECIFICATION.md),
 and [Silhouette software release notes](https://www.silhouetteamerica.com/software/release-notes/id/3).
+
+## Standalone files and native Direct print
+
+**Export print PDF** downloads a PDF directly. **Export cutting template** offers a
+sheet selector and DXF (Silhouette Studio Basic) or SVG (compatible software).
+Each is a standalone file: no ZIP extraction is needed. Paired duplex sheets
+should be cut once from the front. Matching controls also appear above Your work.
+
+**Direct print** renders the selected sheets at their physical dimensions and
+calls the browser print command synchronously from the click. It does not wait
+for raster/PDF/ZIP preparation before requesting print preview/settings. Choose
+Color, matching paper/orientation and Actual size / 100% in that dialog. Browser
+and device policies can still limit printing; the preview has an Open print
+settings button as a fallback. The last-three-print archive is prepared after
+returning from the print dialog, without delaying the initial print request.
+
+Rows and Columns accept a blank editing state. A valid whole number updates the
+layout; leaving an empty or invalid value restores the last valid count. Card
+size and fit checks remain unchanged.
